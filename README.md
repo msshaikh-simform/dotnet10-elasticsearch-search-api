@@ -90,7 +90,7 @@ stop?
 ## Prerequisites
 
 - **.NET 10 SDK**
-- **Docker Desktop**, at least **5 GB** allocated (Settings → Resources)
+- **Docker Desktop**, at least **5 GB** allocated (Settings → Resources), and about **4 GB of free host RAM**
 - ~4 GB disk for images, ~600 MB for data
 
 Commands below are shown for **PowerShell**, the Windows default. They work unchanged in bash except where
@@ -521,6 +521,7 @@ than raw internal text.
 | `curl : parameter name 'u' is ambiguous` | You are in Windows PowerShell, where `curl` aliases to `Invoke-WebRequest`. Use `curl.exe`. |
 | `Cannot connect to localhost:9200` | Elasticsearch needs ~60s. Poll `/_cluster/health`. |
 | Elasticsearch container exits | Raise Docker memory to 5 GB+. |
+| `docker compose up` hangs at `Container ... Starting` (Windows) | `docker ps -a` shows both containers stuck in **Created**, and even `docker run --rm hello-world` hangs, so the problem is Docker, not this project. Docker Desktop's "Docker VMM" engine can fail to start its file-sharing service on some Windows builds. Switch Docker Desktop to the WSL 2 backend in its settings and restart it. If it still hangs, free memory (the stack needs about 4 GB free), run `wsl --shutdown`, and retry. |
 | `Login failed for user 'sa'` | SQL Server starts slower than Elasticsearch. Wait, retry. |
 | Image build fails on certificate verification | Your network intercepts TLS — see [Behind a TLS-intercepting proxy](#behind-a-tls-intercepting-proxy). |
 | `/api/search/sqlfts` returns 503 | Full-text search is not installed. `docker compose up -d --build`, then re-seed. |
@@ -529,6 +530,8 @@ than raw internal text.
 | Benchmark numbers look low | Stop the API first (Ctrl+C). If it is running it competes for the same CPU the benchmark is measuring. |
 | All three "look fast" when clicking | A single search is survivable for one user. Run case 9; under 20 concurrent users `LIKE` passes two minutes. |
 | Port 5080 in use | `dotnet run --project src/ProductSearch.Api -- --urls http://localhost:5090` |
+| Search returns only brand counts, not category counts | The API requests both aggregations but returns brand counts only. Category counts are a planned addition. |
+| Elasticsearch stopped, search returns 500 | Only a missing index returns the friendly 503 today; other Elasticsearch failures return a 500 with a trace ID. Check `docker ps`. |
 
 ## Development-only warnings
 
